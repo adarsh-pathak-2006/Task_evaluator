@@ -4,29 +4,495 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Task Evaluation System</title>
-
-<!-- ✅ Supabase Config -->
+<meta name="description" content="Double manual check task management system for managers and candidates."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap" rel="stylesheet"/>
 <script>
-  const SUPABASE_URL = "https://adykwrunnuwgwmbzfsxj.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_iWHjD7tuCObPnkBkK8z6Ew_zxvsrmPB";
+  const SUPABASE_URL = "https://ionzdvmdlowkgdckpcnv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_9KDtHgkaMeorjOMaSq5Itg_dVnIM1MN";
 </script>
-
 <style>
-body { font-family: Arial; background:#f5f6f8; text-align:center; padding-top:60px; }
-button { padding:10px 20px; margin:10px; cursor:pointer; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6f8;
+  --surface:#ffffff;
+  --surface2:#f8f9fa;
+  --surface3:#f1f3f5;
+  --border:#e3e6ea;
+  --border2:#c8cdd6;
+  --text:#111827;
+  --text2:#4b5563;
+  --text3:#9ca3af;
+  --primary:#2563eb;
+  --primary-h:#1d4ed8;
+  --primary-light:#eff6ff;
+  --accent:#0284c7;
+  --accent-light:#f0f9ff;
+  --success:#15803d;
+  --success-light:#f0fdf4;
+  --warn:#92400e;
+  --warn-light:#fffbeb;
+  --danger:#b91c1c;
+  --danger-light:#fef2f2;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.04);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 8px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 24px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.04);
+  --shadow-xl:0 24px 40px rgba(0,0,0,.1),0 8px 16px rgba(0,0,0,.05);
+  --r:8px;
+  --r-sm:5px;
+  --r-lg:12px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.55;-webkit-font-smoothing:antialiased;font-size:14px}
+a{color:var(--primary);text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ── UTILS ── */
+.hidden{display:none!important}
+.w-full{width:100%}
+.muted{color:var(--text3);font-size:.76rem}
+
+/* ── ANIMATION ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .25s ease both}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:4px;font-size:.68rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid}
+.badge-success{background:var(--success-light);color:var(--success);border-color:#bbf7d0}
+.badge-warn{background:var(--warn-light);color:var(--warn);border-color:#fde68a}
+.badge-danger{background:var(--danger-light);color:var(--danger);border-color:#fecaca}
+.badge-primary{background:var(--primary-light);color:var(--primary);border-color:#bfdbfe}
+.badge-muted{background:var(--surface3);color:var(--text2);border-color:var(--border)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.46rem .9rem;border-radius:var(--r-sm);font-size:.82rem;font-weight:500;border:1px solid transparent;transition:all .13s ease;white-space:nowrap;line-height:1.4}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-h)}
+.btn-primary:hover{background:var(--primary-h);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.btn-accent{background:var(--accent);color:#fff;border-color:#0369a1}
+.btn-accent:hover{background:#0369a1;box-shadow:0 0 0 3px rgba(2,132,199,.18)}
+.btn-ghost{background:var(--surface);color:var(--text2);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.btn-sm{padding:.28rem .6rem;font-size:.74rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── FORMS ── */
+.form-group{display:flex;flex-direction:column;gap:.32rem}
+.form-label{font-size:.74rem;font-weight:600;color:var(--text2);letter-spacing:.02em;text-transform:uppercase}
+.form-control{padding:.55rem .75rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-size:.84rem;transition:border-color .13s,box-shadow .13s;outline:none;width:100%}
+.form-control:hover:not(:focus){border-color:var(--border2)}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-control::placeholder{color:var(--text3)}
+textarea.form-control{resize:vertical;min-height:80px;line-height:1.5}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+
+/* ── CARD ── */
+.card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--shadow-xs);padding:1.4rem}
+.card-title{font-size:.84rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+
+/* ══ AUTH PAGE ══ */
+#auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:1.5rem}
+.auth-box{width:100%;max-width:400px;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-xl);border:1px solid var(--border);overflow:hidden;animation:fadeUp .3s ease}
+.auth-header{padding:2rem 2rem 1.5rem;border-bottom:1px solid var(--border);text-align:center}
+.auth-logo{width:44px;height:44px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:1.25rem;color:#fff}
+.auth-header h1{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:.2rem;letter-spacing:-.02em}
+.auth-header p{font-size:.78rem;color:var(--text3)}
+.auth-body{padding:1.5rem 2rem 2rem}
+.auth-tabs{display:flex;background:var(--surface3);border-radius:var(--r-sm);padding:.25rem;gap:.2rem;margin-bottom:1.35rem}
+.auth-tab{flex:1;padding:.42rem;text-align:center;font-size:.8rem;font-weight:500;color:var(--text3);cursor:pointer;border-radius:4px;transition:all .13s}
+.auth-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-xs)}
+.auth-grid{display:flex;flex-direction:column;gap:.85rem}
+.role-select{display:flex;gap:.5rem;margin-top:.1rem}
+.role-option{flex:1;padding:.55rem;border:1px solid var(--border);border-radius:var(--r-sm);text-align:center;cursor:pointer;transition:all .13s;font-size:.8rem;font-weight:500;color:var(--text2)}
+.role-option:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.role-option.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary);font-weight:600}
+.auth-footer{text-align:center;margin-top:.9rem;font-size:.76rem;color:var(--text3)}
+.auth-footer a{color:var(--primary);font-weight:500;cursor:pointer}
+
+/* ══ TOPBAR ══ */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar-brand{display:flex;align-items:center;gap:.6rem}
+.topbar-icon{width:30px;height:30px;background:var(--primary);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem}
+.topbar-title{font-size:.86rem;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.topbar-sub{font-size:.68rem;color:var(--text3);margin-top:.05rem}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.user-chip{display:flex;align-items:center;gap:.4rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.28rem .7rem .28rem .35rem}
+.user-avatar{width:24px;height:24px;border-radius:4px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.64rem;font-weight:700}
+.user-name{font-size:.76rem;font-weight:500;color:var(--text)}
+
+/* ══ DASHBOARD ══ */
+.dash-wrap{flex:1;max-width:1700px;width:100%;margin:0 auto;padding:1.5rem}
+.page-header{padding-bottom:1.1rem;margin-bottom:1.35rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.dash-title{font-size:1.2rem;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.dash-sub{font-size:.78rem;color:var(--text3);margin-top:.2rem}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:.7rem;margin-bottom:1.35rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.95rem 1.1rem;transition:box-shadow .13s,border-color .13s}
+.stat-card:hover{box-shadow:var(--shadow-sm);border-color:var(--border2)}
+.stat-n{font-size:1.65rem;font-weight:700;color:var(--text);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-label{font-size:.7rem;color:var(--text3);font-weight:500;margin-top:.25rem}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.79rem;min-width:1350px}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+thead th{padding:.6rem .9rem;text-align:left;font-weight:600;white-space:nowrap;font-size:.68rem;color:var(--text3);letter-spacing:.05em;text-transform:uppercase}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:#fafbfc}
+tbody tr:last-child{border-bottom:none}
+td{padding:.65rem .9rem;color:var(--text);vertical-align:top}
+
+/* ── CHECKLIST ── */
+.checklist-item{display:flex;align-items:center;gap:.32rem;padding:.12rem 0;font-size:.74rem;color:var(--text2);line-height:1.4}
+.check-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.check-done{background:var(--success)}.check-miss{background:var(--danger)}.check-wrong{background:#d97706}.check-pend{background:var(--border2)}
+
+/* ── TOASTS ── */
+.toast-container{position:fixed;bottom:1.1rem;right:1.1rem;z-index:500;display:flex;flex-direction:column;gap:.35rem}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:.6rem .9rem;box-shadow:var(--shadow-lg);font-size:.78rem;font-weight:500;animation:fadeUp .22s ease;max-width:310px;display:flex;align-items:center;gap:.45rem}
+.toast-success{border-left:3px solid var(--success);color:var(--text)}
+.toast-error{border-left:3px solid var(--danger);color:var(--text)}
+.toast-info{border-left:3px solid var(--primary);color:var(--text)}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-state .icon{font-size:2rem;margin-bottom:.6rem;opacity:.4}
+.empty-state p{font-size:.8rem}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,.3);z-index:400;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-box{width:min(600px,96vw);max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-xl);border:1px solid var(--border);padding:1.6rem;animation:fadeUp .22s ease}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)}
+.modal-header h2{font-size:.95rem;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.modal-sub{font-size:.74rem;color:var(--text3);margin-top:.2rem}
+.modal-close{background:var(--surface2);border:1px solid var(--border);width:26px;height:26px;border-radius:var(--r-sm);cursor:pointer;font-size:.78rem;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .13s;flex-shrink:0}
+.modal-close:hover{background:var(--danger-light);border-color:#fecaca;color:var(--danger)}
+
+/* ── EVAL MODAL ── */
+.eval-section{margin-bottom:1rem}
+.eval-section-title{font-size:.67rem;font-weight:700;color:var(--text3);margin-bottom:.45rem;text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:.3rem}
+.eval-check-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .7rem;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:.3rem;background:var(--surface);transition:border-color .12s,background .12s}
+.eval-check-row:hover{background:var(--surface2);border-color:var(--border2)}
+.eval-item-label{flex:1;font-size:.8rem;font-weight:500;color:var(--text)}
+.eval-status-btns{display:flex;gap:.22rem;flex-shrink:0}
+.eval-status-btn{padding:.2rem .45rem;border:1px solid var(--border);border-radius:3px;font-size:.68rem;font-weight:500;background:var(--surface2);color:var(--text3);cursor:pointer;transition:all .12s}
+.eval-status-btn:hover{border-color:var(--border2);color:var(--text2)}
+.eval-status-btn.active-ok{background:var(--success-light);color:var(--success);border-color:#86efac}
+.eval-status-btn.active-warn{background:var(--warn-light);color:#92400e;border-color:#fcd34d}
+.eval-status-btn.active-err{background:var(--danger-light);color:var(--danger);border-color:#fca5a5}
+.info-box{background:var(--primary-light);border:1px solid #bfdbfe;border-radius:var(--r-sm);padding:.8rem .95rem;margin-bottom:.9rem;font-size:.78rem}
+.points-input-row{display:flex;align-items:center;gap:.65rem}
+.points-input-row input{width:90px}
+.points-hint{font-size:.72rem;color:var(--text3)}
+
+/* ── CHECKLIST BUILDER ── */
+.checklist-builder{display:flex;flex-direction:column;gap:.3rem}
+.cl-item-row{display:flex;gap:.3rem;align-items:center}
+.cl-item-row input{flex:1}
+.cl-remove{background:transparent;color:var(--text3);border:1px solid var(--border);border-radius:var(--r-sm);padding:.32rem .48rem;font-size:.76rem;cursor:pointer;transition:all .12s;line-height:1}
+.cl-remove:hover{background:var(--danger-light);color:var(--danger);border-color:#fecaca}
+.cl-add{background:transparent;color:var(--primary);border:1px dashed #bfdbfe;border-radius:var(--r-sm);padding:.32rem .65rem;font-size:.76rem;font-weight:500;cursor:pointer;margin-top:.25rem;width:fit-content;transition:all .12s}
+.cl-add:hover{background:var(--primary-light);border-style:solid}
+
+/* ── CANDIDATE COMBO ── */
+.cand-combo-wrap{display:flex;flex-direction:column;gap:.3rem}
+.cand-combo-row{display:flex;gap:.5rem}
+.cand-suggestions{position:absolute;top:calc(100% + 3px);left:0;right:0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);z-index:200;max-height:200px;overflow-y:auto}
+.cand-suggestion-item{display:flex;flex-direction:column;padding:.45rem .75rem;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border)}
+.cand-suggestion-item:last-child{border-bottom:none}
+.cand-suggestion-item:hover{background:var(--primary-light)}
+.cand-suggestion-name{font-size:.8rem;font-weight:600;color:var(--text)}
+.cand-suggestion-email{font-size:.7rem;color:var(--text3);margin-top:.04rem}
+
+@media(max-width:640px){.form-grid-2{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.eval-check-row{flex-direction:column;align-items:flex-start}.cand-combo-row{flex-direction:column}}
+@media(max-width:400px){.auth-box{border-radius:0}.stats-row{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
-<h1>Task Evaluation System 🚀</h1>
+<!-- ══ AUTH PAGE ══ -->
+<div id="auth-page" class="anim">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="auth-logo">📋</div>
+      <h1>Task Evaluation System</h1>
+      <p>Transparent double-check reviews for managers &amp; candidates</p>
+    </div>
+    <div class="auth-body">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create Account</div>
+      </div>
 
-<div>
-  <input id="email" placeholder="Email"><br><br>
-  <input id="password" type="password" placeholder="Password"><br><br>
-  <button onclick="signup()">Signup</button>
-  <button onclick="login()">Login</button>
-  <button onclick="logout()">Logout</button>
+      <!-- LOGIN -->
+      <div id="form-login" class="auth-grid">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input id="l-email" class="form-control" type="email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="l-password" class="form-control" type="password" placeholder="Enter your password"/>
+        </div>
+        <button class="btn btn-primary w-full" onclick="doLogin()" style="margin-top:.2rem;justify-content:center" id="login-btn">Sign In</button>
+        <p class="auth-footer">Don't have an account? <a onclick="switchTab('signup')">Sign up</a></p>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="form-signup" class="auth-grid hidden">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input id="s-name" class="form-control" type="text" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input id="s-email" class="form-control" type="email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="s-password" class="form-control" type="password" placeholder="Minimum 6 characters"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <div class="role-select">
+            <div class="role-option selected" id="role-manager" onclick="selectRole('manager')">👔 Manager</div>
+            <div class="role-option" id="role-candidate" onclick="selectRole('candidate')">🧑‍💻 Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-primary w-full" onclick="doSignup()" style="margin-top:.2rem;justify-content:center" id="signup-btn">Create Account</button>
+        <p class="auth-footer">Already have an account? <a onclick="switchTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app" class="hidden">
+
+  <!-- Topbar -->
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-icon">📋</div>
+      <div>
+        <div class="topbar-title">Task Evaluation System</div>
+        <div class="topbar-sub" id="role-label">Dashboard</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar-top">?</div>
+        <span class="user-name" id="user-name-top">User</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="doLogout()" style="color:var(--danger);border-color:#fecaca">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ── Manager Dashboard ── -->
+  <div id="manager-dash" class="dash-wrap hidden">
+    <div class="page-header">
+      <div>
+        <div class="dash-title">Manager Dashboard</div>
+        <div class="dash-sub">Create tasks, assign candidates, and perform manual evaluations.</div>
+      </div>
+    </div>
+
+    <div class="stats-row" id="mgr-stats"></div>
+
+    <!-- Create Task -->
+    <div class="card anim" style="margin-bottom:1.25rem">
+      <div class="card-title">
+        <span>Create New Task</span>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Task Name *</label>
+          <input id="t-name" class="form-control" placeholder="e.g. Social media post"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform *</label>
+          <input id="t-platform" class="form-control" placeholder="e.g. Instagram, LinkedIn"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deadline *</label>
+          <input id="t-deadline" class="form-control" type="datetime-local"/>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Assign Candidate *</label>
+          <div class="cand-combo-wrap">
+            <div class="cand-combo-row">
+              <div style="position:relative;flex:1">
+                <input id="t-cand-name" class="form-control" placeholder="Candidate name…" autocomplete="off"
+                  oninput="filterCandSuggestions()" onfocus="showCandSuggestions()" onblur="hideCandSuggestions()"/>
+                <div id="cand-suggestions" class="cand-suggestions hidden"></div>
+              </div>
+              <div style="flex:1">
+                <input id="t-cand-gmail" class="form-control" type="email" placeholder="candidate@gmail.com" autocomplete="off"/>
+              </div>
+            </div>
+            <span style="font-size:.72rem;color:var(--text3)">Registered candidates appear as suggestions — or type any name &amp; Gmail manually.</span>
+          </div>
+          <input type="hidden" id="t-candidate"/>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:.85rem">
+        <label class="form-label">Checklist Requirements *</label>
+        <div class="checklist-builder" id="cl-builder">
+          <div class="cl-item-row">
+            <input class="form-control cl-input" placeholder="Checklist item…"/>
+            <button class="cl-remove" onclick="removeCLRow(this)">✕</button>
+          </div>
+        </div>
+        <button class="cl-add" onclick="addCLRow()" style="margin-top:.4rem">+ Add item</button>
+      </div>
+      <div style="margin-top:1.1rem;display:flex;gap:.55rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="createTask()" id="create-task-btn">Create Task</button>
+        <button class="btn btn-ghost" onclick="clearTaskForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Task Table -->
+    <div class="card anim">
+      <div class="card-title">
+        <span>Task Overview</span>
+        <input id="mgr-search" class="form-control" style="width:190px;font-size:.78rem;text-transform:none;font-weight:400;letter-spacing:0" placeholder="Search tasks…" oninput="renderManagerTable()"/>
+      </div>
+      <div class="table-wrap">
+        <table id="mgr-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Task</th><th>Platform</th><th>Checklist</th><th>Deadline</th>
+              <th>Candidate</th><th>Screenshot</th><th>Submitted</th><th>Late</th>
+              <th>Self-Check</th><th>My Evaluation</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mgr-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Candidate Dashboard ── -->
+  <div id="candidate-dash" class="dash-wrap hidden">
+    <div class="page-header">
+      <div>
+        <div class="dash-title">My Tasks</div>
+        <div class="dash-sub">Submit your self-evaluation and view your manager's review.</div>
+      </div>
+    </div>
+    <div class="stats-row" id="cand-stats"></div>
+    <div class="card anim">
+      <div class="card-title">Assigned Tasks</div>
+      <div class="table-wrap">
+        <table id="cand-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Task</th><th>Platform</th><th>Checklist</th><th>Deadline</th>
+              <th>Screenshot</th><th>Submitted</th><th>Late</th>
+              <th>My Self-Check</th><th>Manager Review</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cand-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ CANDIDATE SELF-EVAL MODAL ══ -->
+<div class="modal-overlay hidden" id="ceval-modal" onclick="if(event.target===this)closeCandidateEvalModal()">
+  <div class="modal-box anim">
+    <div class="modal-header">
+      <div>
+        <h2>Self-Evaluation</h2>
+        <div class="modal-sub">Mark each item's status and add notes. Your manager will see this.</div>
+      </div>
+      <button class="modal-close" onclick="closeCandidateEvalModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="ceval-task-id"/>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Checklist Status</div>
+      <div id="ceval-checklist"></div>
+    </div>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Self-Reported Deductions</div>
+      <div class="points-input-row">
+        <input id="ceval-deduction" class="form-control" type="number" min="0" max="100" placeholder="0"/>
+        <span class="points-hint">points to deduct (0 = everything done perfectly)</span>
+      </div>
+    </div>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Notes for Manager</div>
+      <textarea id="ceval-notes" class="form-control" placeholder="Any notes, blockers, or context…"></textarea>
+    </div>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="saveCandidateEval()" id="ceval-save-btn">Submit Self-Evaluation</button>
+      <button class="btn btn-ghost" onclick="closeCandidateEvalModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MANAGER EVAL MODAL ══ -->
+<div class="modal-overlay hidden" id="meval-modal" onclick="if(event.target===this)closeManagerEvalModal()">
+  <div class="modal-box anim">
+    <div class="modal-header">
+      <div>
+        <h2>Manager Evaluation</h2>
+        <div class="modal-sub" id="meval-task-name" style="font-weight:600;color:var(--text);margin-top:.15rem"></div>
+        <div class="modal-sub">Your review will be visible to the candidate.</div>
+      </div>
+      <button class="modal-close" onclick="closeManagerEvalModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="meval-task-id"/>
+    <div id="meval-cand-summary"></div>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Your Checklist Review</div>
+      <div id="meval-checklist"></div>
+    </div>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Deduction Points</div>
+      <div class="points-input-row">
+        <input id="meval-deduction" class="form-control" type="number" min="0" max="100" placeholder="0"/>
+        <span class="points-hint">total points to deduct (0 = no deductions)</span>
+      </div>
+    </div>
+
+    <div class="eval-section">
+      <div class="eval-section-title">Feedback for Candidate</div>
+      <textarea id="meval-notes" class="form-control" placeholder="Your feedback visible to the candidate…"></textarea>
+    </div>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="saveManagerEval()" id="meval-save-btn">Save Evaluation</button>
+      <button class="btn btn-ghost" onclick="closeManagerEvalModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Hidden file input -->
+<input type="file" id="global-file-input" style="display:none" accept="image/*" onchange="handleScreenshotUpload(event)"/>
+
+<!-- Screenshot Viewer -->
+<div class="modal-overlay hidden" id="screenshot-viewer" onclick="if(event.target===this)closeScreenshotViewer()">
+  <div class="modal-box" style="width:min(900px,96vw);padding:1.25rem">
+    <div class="modal-header" style="margin-bottom:.75rem">
+      <h2>Screenshot</h2>
+      <button class="modal-close" onclick="closeScreenshotViewer()">✕</button>
+    </div>
+    <img id="viewer-img" src="" style="width:100%;max-height:80vh;object-fit:contain;border-radius:var(--r-sm);border:1px solid var(--border)"/>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
