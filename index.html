@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Task Evaluation System</title>
+
+<!-- ✅ Supabase Config -->
+<script>
+  const SUPABASE_URL = "https://adykwrunnuwgwmbzfsxj.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_iWHjD7tuCObPnkBkK8z6Ew_zxvsrmPB";
+</script>
+
+<style>
+body { font-family: Arial; background:#f5f6f8; text-align:center; padding-top:60px; }
+button { padding:10px 20px; margin:10px; cursor:pointer; }
+</style>
+</head>
+
+<body>
+
+<h1>Task Evaluation System 🚀</h1>
+
+<div>
+  <input id="email" placeholder="Email"><br><br>
+  <input id="password" type="password" placeholder="Password"><br><br>
+  <button onclick="signup()">Signup</button>
+  <button onclick="login()">Login</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Node / package files (future-proof)
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Env files (if you ever switch to env-based config)
+.env
+.env.local
+.env.*.local
+
+# Build outputs (if you later use Vite/React)
+dist/
+build/
+
+# Misc
+*.tmp
+*.cache
